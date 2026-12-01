@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">药品库存</string>
+    <string name="share_label">记录出库</string>
+</resources>
