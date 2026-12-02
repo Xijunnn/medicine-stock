@@ -29,8 +29,9 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=true" >> "$GITHUB_ENV"
           else
-            echo "::warning::KEYSTORE_BASE64 secret is not set; the APK is signed with a throwaway debug key and cannot update a previous install."
+            echo "::warning::KEYSTORE_BASE64 secret is not set; the APK is signed with a throwaway debug key, so no release is published."
           fi
 
       - name: Unit tests
@@ -54,7 +55,7 @@ jobs:
           path: out/*.apk
 
       - name: Publish release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.SIGNED == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
