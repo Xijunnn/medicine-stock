@@ -1,4 +1,4 @@
-# 药品库存 (yaopin-kucun)
+# 药品库存 (medicine-stock)
 
 個人WeChatで薬を販売している人向けの、Android在庫管理アプリです。画面は簡体字中国語です。
 

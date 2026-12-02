@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "yaopin-kucun"
+rootProject.name = "medicine-stock"
 include(":app")

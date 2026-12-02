@@ -19,7 +19,7 @@ android {
         targetSdk = 35
         versionCode = ciVersionCode
         versionName = "1.0.$ciVersionCode"
-        buildConfigField("String", "UPDATE_REPO", "\"Xijunnn/yaopin-kucun\"")
+        buildConfigField("String", "UPDATE_REPO", "\"Xijunnn/medicine-stock\"")
     }
 
     signingConfigs {
