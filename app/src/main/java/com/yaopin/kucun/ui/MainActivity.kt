@@ -41,6 +41,9 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         intent ?: return
         intent.getStringExtra(EXTRA_OPEN)?.let { ShareInbox.openRoute.value = it }
+        intent.getStringArrayListExtra(EXTRA_CAPTURE)?.let { list ->
+            ShareInbox.pending.value = SharedInput("", list.map(Uri::parse).take(MAX_IMAGES))
+        }
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
@@ -59,6 +62,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN = "open"
+        /** Screenshots taken by the floating button, as file:// URIs. */
+        const val EXTRA_CAPTURE = "capture"
         const val MAX_IMAGES = 5
     }
 }

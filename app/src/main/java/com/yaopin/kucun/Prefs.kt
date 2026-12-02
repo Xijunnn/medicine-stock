@@ -26,6 +26,23 @@ class Prefs(context: Context) {
         get() = sp.getString("last_customer", "") ?: ""
         set(v) = sp.edit().putString("last_customer", v).apply()
 
+    var bubbleEnabled: Boolean
+        get() = sp.getBoolean("bubble_enabled", true)
+        set(v) = sp.edit().putBoolean("bubble_enabled", v).apply()
+
+    /** Show the floating button only while WeChat is in front. */
+    var bubbleWeChatOnly: Boolean
+        get() = sp.getBoolean("bubble_wechat_only", true)
+        set(v) = sp.edit().putBoolean("bubble_wechat_only", v).apply()
+
+    var bubbleX: Int
+        get() = sp.getInt("bubble_x", -1)
+        set(v) = sp.edit().putInt("bubble_x", v).apply()
+
+    var bubbleY: Int
+        get() = sp.getInt("bubble_y", -1)
+        set(v) = sp.edit().putInt("bubble_y", v).apply()
+
     companion object {
         const val DEFAULT_MODEL = "claude-opus-5-5"
         val MODELS = listOf(

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yaopin.kucun.BuildConfig
 import com.yaopin.kucun.Prefs
+import com.yaopin.kucun.bubble.BubbleService
 import com.yaopin.kucun.io.Backup
 import com.yaopin.kucun.io.Csv
 import com.yaopin.kucun.notify.ExpiryWorker
@@ -135,6 +136,8 @@ fun SettingsScreen() {
                     toast("已保存")
                 }) { Text("保存") }
             }
+
+            BubbleSection()
 
             Section("CSV 导入 / 导出") {
                 Text("第一次使用：先下载模板，用 Excel 或 WPS 填好现有库存（每个批次一行），再导入。", style = MaterialTheme.typography.bodySmall)
@@ -237,5 +240,58 @@ private fun Section(title: String, content: @Composable () -> Unit) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             content()
         }
+    }
+}
+
+private val BUBBLE_GUIDE = """
+1. 开启悬浮识别
+   设置 → 快捷与辅助 → 无障碍 → 找到“药品库存 悬浮识别” → 开启。
+   （也可以点上面的“去开启”按钮直接跳过去）
+
+2. 如果开关是灰色、或提示“受限制的设置”
+   设置 → 应用与权限 → 应用管理 → 药品库存 → 右上角“⋮” → “允许受限制的设置”，然后回到第 1 步再开。
+
+3. 防止被系统关掉（vivo 很重要）
+   · 设置 → 电池 → 后台耗电管理 → 药品库存 → 选“允许后台高耗电”
+   · 打开最近任务，把“药品库存”卡片往下拉（或点小锁）锁定
+   如果按钮消失了，回到无障碍里关掉再打开即可。
+
+4. 使用方法
+   · 打开微信和客户的聊天，右边会出现一个绿色圆形按钮（可以拖动位置）
+   · 点一下，AI 会识别当前屏幕上的订单
+   · 在弹出的面板里确认药品和数量，点“确认出库”
+   · 聊天一屏放不下时，点“再截一屏”，往上翻聊天后会再截一张一起识别
+""".trimIndent()
+
+@Composable
+private fun BubbleSection() {
+    val app = rememberApp()
+    val ctx = LocalContext.current
+    val enabled by androidx.compose.runtime.produceState(BubbleService.isEnabled(ctx)) {
+        while (true) { value = BubbleService.isEnabled(ctx); kotlinx.coroutines.delay(1000) }
+    }
+    var show by remember { mutableStateOf(app.prefs.bubbleEnabled) }
+    var wechatOnly by remember { mutableStateOf(app.prefs.bubbleWeChatOnly) }
+    var guide by remember { mutableStateOf(false) }
+    Section("悬浮识别（在微信里一键出库）") {
+        Text(
+            if (enabled) "✅ 已开启" else "❌ 未开启：需要在系统“无障碍”里开启",
+            color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
+        if (android.os.Build.VERSION.SDK_INT < 30) Text("此功能需要 Android 11 以上", color = MaterialTheme.colorScheme.error)
+        Button(onClick = {
+            ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }, Modifier.fillMaxWidth()) { Text(if (enabled) "打开无障碍设置" else "去开启") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("显示悬浮按钮", Modifier.weight(1f))
+            androidx.compose.material3.Switch(show, { show = it; app.prefs.bubbleEnabled = it })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("只在微信里显示", Modifier.weight(1f))
+            androidx.compose.material3.Switch(wechatOnly, { wechatOnly = it; app.prefs.bubbleWeChatOnly = it })
+        }
+        Text("开关改动会在切换一次应用后生效。只有点按钮时才会截屏。", style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { guide = !guide }) { Text(if (guide) "收起设置教程" else "查看设置教程（vivo）") }
+        if (guide) Text(BUBBLE_GUIDE, style = MaterialTheme.typography.bodySmall)
     }
 }
