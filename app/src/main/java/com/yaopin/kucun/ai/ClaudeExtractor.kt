@@ -41,11 +41,16 @@ data class Extraction(
 
 class AiException(message: String) : Exception(message)
 
-class ClaudeExtractor(private val apiKey: String, private val model: String) {
+class ClaudeExtractor(
+    private val apiKey: String,
+    private val model: String,
+    private val baseUrl: String? = null,
+) {
 
     private val client: AnthropicClient by lazy {
         AnthropicOkHttpClient.builder()
             .apiKey(apiKey)
+            .apply { if (baseUrl != null) baseUrl(baseUrl) }
             .timeout(Duration.ofSeconds(120))
             .maxRetries(2)
             .build()
