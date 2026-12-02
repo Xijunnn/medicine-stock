@@ -47,11 +47,14 @@ class ExpiryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         return Result.success()
     }
 
-    private suspend fun describe(lots: List<Lot>, dao: com.yaopin.kucun.data.InventoryDao): String =
-        lots.sortedBy { it.expiryEpochDay }.take(8).joinToString("\n") { l ->
-            val p = dao.getProduct(l.productId)
+    private suspend fun describe(lots: List<Lot>, dao: com.yaopin.kucun.data.InventoryDao): String {
+        val shown = lots.sortedBy { it.expiryEpochDay }.take(8)
+        val products = shown.map { it.productId }.distinct().associateWith { dao.getProduct(it) }
+        return shown.joinToString("\n") { l ->
+            val p = products[l.productId]
             "${p?.displayName ?: "?"}  ${LocalDate.ofEpochDay(l.expiryEpochDay)} 到期  剩${l.qtyRemaining}${p?.unit ?: ""}"
         } + if (lots.size > 8) "\n…等共 ${lots.size} 个批次" else ""
+    }
 
     /** Returns false when notifications are not allowed, so the lot stays pending. */
     private fun notify(id: Int, title: String, text: String): Boolean {
